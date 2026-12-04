@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.59.8 (2026-12-04)
+
+### Bug Fixes
+
+- Bump the python-deps group across 1 directory with 4 updates
+  ([`edb6624`](https://github.com/lowRISC/dvsim/commit/edb66242410e9730776b2c0fe98f0376433bed8f))
+
+
 ## v1.59.7 (2026-12-04)
 
 ### Bug Fixes
