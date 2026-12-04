@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.59.7 (2026-12-04)
+
+### Bug Fixes
+
+- Bump astral-sh/setup-uv from 10.3.3 to 10.4.0 in the actions group
+  ([`a246d99`](https://github.com/lowRISC/dvsim/commit/a246d99fc998f72fffd6c82d85c3376530fa9719))
+
+
 ## v1.59.6 (2026-11-20)
 
 ### Bug Fixes
