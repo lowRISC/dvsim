@@ -315,8 +315,11 @@ class Scheduler:
         if job.status.is_terminal:
             return
 
-        # If the scheduler requested to kill the job, override the failure reason.
-        if job.kill_requested:
+        # If the scheduler requested to kill the job, it was killed, whatever the backend reports
+        # (e.g. the job may exit with a failure from the same signal). A job that finished passing
+        # before the kill landed keeps its result.
+        if job.kill_requested and status != JobStatus.PASSED:
+            status = JobStatus.KILLED
             reason = (
                 KILLED_RUNNING_SIGINT if self._shutdown_signal == SIGINT else KILLED_RUNNING_SIGTERM
             )

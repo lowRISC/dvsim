@@ -21,13 +21,13 @@ from typing import Any
 import pytest
 from hamcrest import assert_that, calling, empty, equal_to, only_contains, raises
 
-from dvsim.job.data import CompletedJobStatus, JobSpec, WorkspaceConfig
+from dvsim.job.data import CompletedJobStatus, JobSpec, JobStatusInfo, WorkspaceConfig
 from dvsim.job.status import JobStatus
 from dvsim.launcher.base import ErrorMessage, Launcher, LauncherBusyError, LauncherError
 from dvsim.logging import _VERBOSE_LOG_LEVEL
 from dvsim.report.data import IPMeta, ToolMeta
 from dvsim.runtime.legacy import LegacyLauncherAdapter
-from dvsim.scheduler.core import Scheduler
+from dvsim.scheduler.core import KILLED_RUNNING_SIGINT, Scheduler
 from dvsim.scheduler.resources import ResourceManager, StaticResourceProvider
 from dvsim.scheduler.runner import run_scheduler
 from dvsim.tool.utils import _SUPPORTED_SIM_TOOLS
@@ -1051,6 +1051,34 @@ class TestSignals:
             proc.join()
             pytest.fail("Scheduler hung and was terminated")
         assert_that(proc.exitcode, equal_to(0))
+
+    @staticmethod
+    @pytest.mark.parametrize(
+        ("reported", "expected", "expected_reason"),
+        [
+            (JobStatus.FAILED, JobStatus.KILLED, KILLED_RUNNING_SIGINT),
+            (JobStatus.KILLED, JobStatus.KILLED, KILLED_RUNNING_SIGINT),
+            (JobStatus.PASSED, JobStatus.PASSED, None),
+        ],
+    )
+    def test_kill_requested_status(
+        fxt: Fxt, reported: JobStatus, expected: JobStatus, expected_reason: JobStatusInfo | None
+    ) -> None:
+        """Test that a job the scheduler kills is KILLED, whatever its backend reports.
+
+        A job that is killed may still exit with a failure (e.g. from the same signal), which
+        must not be reported as the job's own failure. A job that passed before the kill keeps
+        its result.
+        """
+        job = job_spec_factory(fxt.tmp_path)
+        scheduler = Scheduler([job], fxt.backends, MOCK_BACKEND)
+        record = scheduler._jobs[job.id]  # noqa: SLF001
+        record.kill_requested = True
+        scheduler._shutdown_signal = SIGINT  # noqa: SLF001
+        reason = None if reported == JobStatus.PASSED else JobStatusInfo(message="Exit code 130")
+        scheduler._mark_job_completed(record, reported, reason)  # noqa: SLF001
+        assert_that(record.status, equal_to(expected))
+        assert_that(record.status_info, equal_to(expected_reason))
 
 
 class TestLogging:
