@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.60.0 (2026-12-10)
+
+### Features
+
+- Fall back to a built mode when the primary build mode isn't built
+  ([`2c11971`](https://github.com/lowRISC/dvsim/commit/2c11971382ec843d136d06c7046474cf2864ff2f))
+
+
 ## v1.59.9 (2026-12-10)
 
 ### Bug Fixes
