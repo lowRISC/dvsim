@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.59.9 (2026-12-10)
+
+### Bug Fixes
+
+- Report a job that the scheduler killed as killed
+  ([`073f4cf`](https://github.com/lowRISC/dvsim/commit/073f4cfde1a79476c3827084ab461fa06244d26b))
+
+
 ## v1.59.8 (2026-12-04)
 
 ### Bug Fixes
