@@ -13,9 +13,26 @@ from hjson import loads
 from dvsim.logging import log
 
 
+def _object_from_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Build an hjson object from its key-value pairs, rejecting a repeated key.
+
+    Hjson keeps the last value of a repeated key, so the earlier values would be
+    dropped with no message.
+    """
+    obj: dict[str, object] = {}
+    for key, value in pairs:
+        if key in obj:
+            name = dict(pairs).get("name")
+            where = "one object" if name is None else f'the object named "{name}"'
+            msg = f'Key "{key}" appears more than once in {where}.'
+            raise ValueError(msg)
+        obj[key] = value
+    return obj
+
+
 def decode_hjson(s: str) -> Mapping[str, object]:
-    """Decode data as HJSON."""
-    return loads(s=s, use_decimal=True)
+    """Decode data as HJSON, rejecting a key repeated in one object."""
+    return loads(s=s, use_decimal=True, object_pairs_hook=_object_from_pairs)
 
 
 def parse_hjson(hjson_file: Path | str) -> Mapping:
